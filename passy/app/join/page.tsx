@@ -4,15 +4,15 @@ import React, { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Mail, ArrowRight, Sparkles } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import GlassCard from '@/components/GlassCard';
-import PassyButton from '@/components/PassyButton';
-import WaitlistStatus from '@/components/WaitlistStatus';
+import { createClient } from '../../lib/supabase/client';
+import { GlassCard } from '../../components/GlassCard';
+import { PassyButton } from '../../components/PassyButton';
+import WaitlistStatus from '../../components/WaitlistStatus';
 
 function JoinContent() {
   const searchParams = useSearchParams();
   const ref = searchParams.get('ref');
-  
+
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,7 +20,7 @@ function JoinContent() {
 
   const supabase = createClient();
 
-  const handleJoin = async (e: React.FormEvent) => {
+  const handleJoin = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -34,8 +34,8 @@ function JoinContent() {
       if (joinError) throw joinError;
 
       setSubmitted(true);
-    } catch (err: any) {
-      setError(err.message || 'Something went wrong. Please try again.');
+    } catch (err) {
+      setError((err as Error).message || 'Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -101,10 +101,10 @@ function JoinContent() {
                 </PassyButton>
               </form>
             </GlassCard>
-            
+
             {ref && (
               <p className="text-center mt-6 text-sm text-white/40">
-                You're joining via a referral! Welcome to the inner circle.
+                You&apos;re joining via a referral! Welcome to the inner circle.
               </p>
             )}
           </motion.div>

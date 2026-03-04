@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const isMobile = process.env.CAPACITOR_BUILD === 'true';
+
 const nextConfig: NextConfig = {
-  output: 'export',
+  output: isMobile ? 'export' : undefined,
   images: {
     unoptimized: true,
   },

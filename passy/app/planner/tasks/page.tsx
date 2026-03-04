@@ -1,21 +1,34 @@
 "use client";
 
-import { useState } from "react";
-import { TaskRoadmap } from "@/components/TaskRoadmap";
-
-const INITIAL_TASKS = [
-    { id: '1', title: 'Book Venue', completed: true, bucket: '3 months' as const },
-    { id: '2', title: 'Send Invitations', completed: false, bucket: '1 month' as const },
-    { id: '3', title: 'Finalize Catering', completed: false, bucket: '1 month' as const },
-    { id: '4', title: 'Confirm RSVP Count', completed: false, bucket: 'week of' as const },
-    { id: '5', title: 'Pick up cake', completed: false, bucket: 'day of' as const },
-];
+import { useState, useEffect } from "react";
+import { TaskRoadmap, type Task } from "../../../components/TaskRoadmap";
+import { useEvent } from "../../../contexts/EventContext";
+import { createClient } from "../../../lib/supabase/client";
 
 export default function TasksPage() {
-    const [tasks, setTasks] = useState(INITIAL_TASKS);
+    const { event } = useEvent();
+    const supabase = createClient();
+    const [tasks, setTasks] = useState<Task[]>([]);
 
-    const handleTaskToggle = (id: string) => {
-        setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+    useEffect(() => {
+        if (!event.id) return;
+        const fetchData = async () => {
+            const { data } = await supabase
+                .from('tasks')
+                .select('*')
+                .eq('event_id', event.id);
+            if (data) setTasks(data as Task[]);
+        };
+        fetchData();
+    }, [event.id, supabase]);
+
+    const handleTaskToggle = async (id: string) => {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+        const newStatus = task.status === 'completed' ? 'todo' : 'completed';
+        
+        setTasks(tasks.map(t => t.id === id ? { ...t, status: newStatus } : t));
+        await supabase.from('tasks').update({ status: newStatus }).eq('id', id);
     };
 
     return (

@@ -1,0 +1,32 @@
+[10:44:03] [INFO] ============================================================
+[10:44:03] [INFO] Starting codebase maintenance
+[10:44:03] [INFO] Workspace: C:\Users\sidki\source\repos\apps\passy2
+[10:44:03] [INFO] Dry run: False
+[10:44:03] [INFO] ============================================================
+[10:44:03] [INFO] 
+--- Python Cache Cleanup ---
+[10:44:03] [INFO] Cleaning Python cache files...
+[10:44:21] [INFO] ✓ Removed 0 cache items (0.0 KB)
+[10:44:21] [INFO] 
+--- Node Cache Cleanup ---
+[10:44:21] [INFO] 
+--- Old Logs Cleanup ---
+[10:44:21] [INFO] Cleaning logs older than 30 days...
+[10:44:21] [INFO] ✓ Removed 0 old log files (0.0 KB)
+[10:44:21] [INFO] 
+--- Python Dependencies ---
+[10:44:21] [INFO] 
+--- Node Security ---
+[10:44:21] [INFO] 
+--- Git Maintenance ---
+[10:44:21] [INFO] Running: git remote prune origin
+[10:44:22] [INFO] ✓ Prune remote branches
+[10:44:22] [INFO] 
+============================================================
+[10:44:22] [INFO] Maintenance Summary:
+[10:44:22] [INFO]   Files cleaned: 0
+[10:44:22] [INFO]   Space freed: 0.0 KB
+[10:44:22] [INFO]   Packages updated: 0
+[10:44:22] [INFO] 
+Log file: C:\Users\sidki\source\repos\apps\passy2\logs\setup_maintenance_20260304_104403.log
+[10:44:22] [INFO] ============================================================

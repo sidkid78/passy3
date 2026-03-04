@@ -1,0 +1,12 @@
+{
+    "imports": {
+        "@google/genai": "npm:@google/genai"
+    },
+    "compilerOptions": {
+        "lib": [
+            "deno.window",
+            "deno.ns"
+        ],
+        "strict": true
+    }
+}

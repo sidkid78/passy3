@@ -1,35 +1,78 @@
 "use client";
 
-import { useState } from "react";
-import { GlassCard } from "@/components/GlassCard";
-import { TaskRoadmap } from "@/components/TaskRoadmap";
+import { GlassCard } from "../../components/GlassCard";
+import { TaskRoadmap } from "../../components/TaskRoadmap";
 import { CheckCircle2, Users, Wallet } from "lucide-react";
-
-const INITIAL_TASKS = [
-    { id: '1', title: 'Book Venue', completed: true, bucket: '3 months' as const },
-    { id: '2', title: 'Send Invitations', completed: false, bucket: '1 month' as const },
-    { id: '3', title: 'Finalize Catering', completed: false, bucket: '1 month' as const },
-    { id: '4', title: 'Confirm RSVP Count', completed: false, bucket: 'week of' as const },
-    { id: '5', title: 'Pick up cake', completed: false, bucket: 'day of' as const },
-];
+import { useState, useEffect } from "react";
+import { useEvent } from "../../contexts/EventContext";
+import { createClient } from "../../lib/supabase/client";
+import type { Task } from "../../components/TaskRoadmap";
 
 export default function PlannerOverview() {
-    const [tasks, setTasks] = useState(INITIAL_TASKS);
+    const { event, userName } = useEvent();
+    const supabase = createClient();
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [rsvpCount, setRsvpCount] = useState({ confirmed: 0, total: 0 });
 
-    const handleTaskToggle = (id: string) => {
-        setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+    useEffect(() => {
+        if (!event.id) return;
+        const fetchData = async () => {
+            const { data: taskData } = await supabase
+                .from('tasks')
+                .select('*')
+                .eq('event_id', event.id);
+            if (taskData) setTasks(taskData as Task[]);
+
+            const { data: guestData } = await supabase
+                .from('guests')
+                .select('rsvp_status')
+                .eq('event_id', event.id);
+            if (guestData) {
+                setRsvpCount({
+                    confirmed: guestData.filter(g => g.rsvp_status === 'confirmed').length,
+                    total: guestData.length
+                });
+            }
+        };
+        fetchData();
+    }, [event.id, supabase]);
+
+    const handleTaskToggle = async (id: string) => {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+        const newStatus = task.status === 'completed' ? 'todo' : 'completed';
+        
+        // Optimistic update
+        setTasks(tasks.map(t => t.id === id ? { ...t, status: newStatus } : t));
+        
+        // DB update
+        await supabase.from('tasks').update({ status: newStatus }).eq('id', id);
     };
 
-    const completedCount = tasks.filter(t => t.completed).length;
+    const completedCount = tasks.filter(t => t.status === 'completed').length;
     const totalCount = tasks.length;
-    const progress = Math.round((completedCount / totalCount) * 100);
+    const progress = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+    // Calculate days until event purely from date strings (no Date.now in render)
+    const daysUntil: number | null = event.event_date
+        ? Math.ceil((new Date(event.event_date).getTime() - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24))
+        : null;
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white mb-2">Welcome back, Sarah!</h1>
-                    <p className="text-white/60">Your baby shower is in 45 days. You&apos;re doing great!</p>
+                    <h1 className="text-3xl font-bold text-white mb-2">
+                        Welcome back, {userName}!
+                    </h1>
+                    <p className="text-white/60">
+                        {event.name}
+                        {daysUntil !== null && daysUntil > 0
+                            ? ` is in ${daysUntil} day${daysUntil === 1 ? '' : 's'}. You're doing great!`
+                            : daysUntil === 0
+                            ? ' is today! 🎉'
+                            : '.'}
+                    </p>
                 </div>
 
                 <button className="px-5 py-2.5 rounded-lg border border-white/10 bg-white/5 text-white hover:bg-white/10 transition-colors flex items-center font-medium gap-2">
@@ -55,7 +98,7 @@ export default function PlannerOverview() {
                     </div>
                     <div>
                         <p className="text-sm text-white/60 font-medium tracking-wide">RSVPs CONFIRMED</p>
-                        <p className="text-2xl font-bold text-white">24 / 40</p>
+                        <p className="text-2xl font-bold text-white">{rsvpCount.confirmed} / {rsvpCount.total}</p>
                     </div>
                 </GlassCard>
 
@@ -64,8 +107,10 @@ export default function PlannerOverview() {
                         <Wallet className="w-6 h-6 text-green-400" />
                     </div>
                     <div>
-                        <p className="text-sm text-white/60 font-medium tracking-wide">BUDGET HEALTH</p>
-                        <p className="text-2xl font-bold text-green-400">Excellent</p>
+                        <p className="text-sm text-white/60 font-medium tracking-wide">BUDGET</p>
+                        <p className="text-2xl font-bold text-white">
+                            {event.budget_total > 0 ? `$${event.budget_total.toLocaleString()}` : 'Not set'}
+                        </p>
                     </div>
                 </GlassCard>
             </div>

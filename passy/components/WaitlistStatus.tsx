@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Share2, Trophy, Users, Copy, Check } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
-import GlassCard from './GlassCard';
-import PassyButton from './PassyButton';
+import { createClient } from '../lib/supabase/client';
+import { GlassCard } from './GlassCard';
+import { PassyButton } from './PassyButton';
 
 interface WaitlistStatusProps {
   email: string;
@@ -18,9 +18,8 @@ const WaitlistStatus: React.FC<WaitlistStatusProps> = ({ email }) => {
 
   useEffect(() => {
     const fetchStatus = async () => {
-      // Fetch rank and total count
       const { data: rankData, error: rankError } = await supabase.rpc('get_waitlist_rank', { user_email: email });
-      
+
       // Fetch referral code
       const { data: userData, error: userError } = await supabase
         .from('waitlist')
@@ -76,7 +75,7 @@ const WaitlistStatus: React.FC<WaitlistStatusProps> = ({ email }) => {
           <p className="text-sm text-white/70">
             Bump your spot! Get 100 points for every friend who joins using your link.
           </p>
-          
+
           <div className="flex items-center gap-2 bg-black/20 p-2 rounded-lg border border-white/10">
             <code className="flex-1 text-xs text-passy-accent overflow-hidden text-ellipsis">
               {`${window.location.origin}/join?ref=${status.referralCode}`}

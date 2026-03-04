@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { GlassCard } from "@/components/GlassCard";
-import { PassyButton } from "@/components/PassyButton";
+import { createClient } from "../../lib/supabase/client";
+import { GlassCard } from "../../components/GlassCard";
+import { PassyButton } from "../../components/PassyButton";
 import { Wand2, Mail } from "lucide-react";
 
 export default function LoginPage() {

@@ -3,8 +3,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Sparkles, User, Bot } from 'lucide-react';
-import { ChatMessage } from '@/types/theme';
-import PassyButton from '../PassyButton';
+import { ChatMessage } from '../../types/theme';
+import { PassyButton } from '../PassyButton';
 
 interface ChatInterfaceProps {
   messages: ChatMessage[];
@@ -22,7 +22,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, onSendMessage, 
     }
   }, [messages, isTyping]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (input.trim()) {
       onSendMessage(input);
@@ -42,14 +42,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, onSendMessage, 
         </div>
       </div>
 
-      <div 
+      <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-hide"
       >
         {messages.length === 0 && (
           <div className="text-center py-10">
             <p className="text-sm text-white/40 italic">
-              "Create a celestial-themed baby shower with gold accents and a midnight blue palette..."
+              &quot;Create a celestial-themed baby shower with gold accents and a midnight blue palette...&quot;
             </p>
           </div>
         )}
@@ -62,16 +62,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, onSendMessage, 
               animate={{ opacity: 1, y: 0, scale: 1 }}
               className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}
             >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                msg.role === 'user' ? 'bg-white/10' : 'bg-passy-accent/20'
-              }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-white/10' : 'bg-passy-accent/20'
+                }`}>
                 {msg.role === 'user' ? <User className="w-4 h-4 text-white/60" /> : <Bot className="w-4 h-4 text-passy-accent" />}
               </div>
-              <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${
-                msg.role === 'user' 
-                  ? 'bg-passy-accent text-white rounded-tr-none' 
-                  : 'bg-white/5 text-white/90 border border-white/10 rounded-tl-none'
-              }`}>
+              <div className={`max-w-[80%] p-4 rounded-2xl text-sm leading-relaxed ${msg.role === 'user'
+                ? 'bg-passy-accent text-white rounded-tr-none'
+                : 'bg-white/5 text-white/90 border border-white/10 rounded-tl-none'
+                }`}>
                 {msg.content}
               </div>
             </motion.div>
@@ -101,13 +99,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ messages, onSendMessage, 
             placeholder="Suggest a color palette or vibe..."
             className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-6 pr-14 text-white placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-passy-accent/50 transition-all"
           />
-          <button
+          <PassyButton
             type="submit"
             disabled={!input.trim() || isTyping}
             className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-passy-accent rounded-xl text-white disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 active:scale-95 transition-all"
           >
             <Send className="w-5 h-5" />
-          </button>
+          </PassyButton>
         </div>
       </form>
     </div>

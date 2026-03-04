@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles, ArrowRight } from "lucide-react";
-import { PassyButton } from "@/components/PassyButton";
-import { GlassCard } from "@/components/GlassCard";
-import WaitlistStatus from "@/components/WaitlistStatus";
-import { createClient } from "@/lib/supabase/client";
+import { PassyButton } from "../components/PassyButton";
+import { GlassCard } from "../components/GlassCard";
+import WaitlistStatus from "../components/WaitlistStatus";
+import { createClient } from "../lib/supabase/client";
 
 export default function Home() {
   const [email, setEmail] = useState("");
@@ -14,7 +14,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
 
-  const handleJoin = async (e: React.FormEvent) => {
+  const handleJoin = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     if (!email) return;
 
@@ -22,7 +22,6 @@ export default function Home() {
     try {
       // Basic implementation for joining waitlist via Edge Function or direct RPC if available
       // For now we'll just use the RPC we defined in the schema
-      // @ts-expect-error generated types are not locally synced yet
       await supabase.rpc('join_waitlist_with_referral', {
         user_email: email,
         ref_code: null // Could parse from URL later

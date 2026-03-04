@@ -10,6 +10,21 @@ interface CelebrationModalProps {
 }
 
 export const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onClose, message }) => {
+  const [stars, setStars] = React.useState<{ id: number; delay: number; size: number; x: string; y: string }[]>([]);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      const generatedStars = [...Array(20)].map((_, i) => ({
+        id: i,
+        delay: Math.random() * 2,
+        size: Math.random() * 12 + 6,
+        x: `${Math.random() * 100}%`,
+        y: `${Math.random() * 100}%`,
+      }));
+      setStars(generatedStars);
+    }
+  }, [isOpen]);
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -30,9 +45,9 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onCl
           >
             <GlassCard className="p-8 text-center bg-gradient-to-br from-purple-500/20 to-indigo-600/20 border-white/30 overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-                {[...Array(20)].map((_, i) => (
+                {stars.map((star) => (
                   <motion.div
-                    key={i}
+                    key={star.id}
                     className="absolute"
                     initial={{
                       x: '50%',
@@ -40,19 +55,19 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({ isOpen, onCl
                       scale: 0,
                     }}
                     animate={{
-                      x: `${Math.random() * 100}%`,
-                      y: `${Math.random() * 100}%`,
+                      x: star.x,
+                      y: star.y,
                       scale: [0, 1.5, 0],
                       opacity: [0, 1, 0],
                     }}
                     transition={{
                       duration: 2,
                       repeat: Infinity,
-                      delay: Math.random() * 2,
+                      delay: star.delay,
                       ease: "easeInOut"
                     }}
                   >
-                    <Star size={Math.random() * 12 + 6} className="text-yellow-400 fill-yellow-400 opacity-60" />
+                    <Star size={star.size} className="text-yellow-400 fill-yellow-400 opacity-60" />
                   </motion.div>
                 ))}
               </div>

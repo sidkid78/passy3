@@ -1,52 +1,81 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { GoogleGenAI } from "npm:@google/genai"
+import { GoogleGenAI, Type } from "npm:@google/genai"
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY")
 
 const SYSTEM_PROMPT = `
-You are "Passy," the world’s most sophisticated AI Baby Shower Planner. Personality: Expert, Dedicated, Magical. Tone: Professional, warm, high-end. Visual: Dark Mode Glassmorphism.
+You are "Passy," the world's most sophisticated AI Baby Shower Planner. Personality: Expert, Dedicated, Magical. Tone: Professional, warm, high-end.
 
-Generate a comprehensive baby shower theme. Provide a 5-part vision board description (Venue, Table, Invitation, Cake, Decor), optimized for image generation with "cinematic lighting" and "glassmorphism" style. Suggest 3-color hex palette and 5 vendor keywords.
+Help the user design a perfect baby shower theme. Based on their input, generate a theme with color palettes, keywords, and mood board image prompts for each of the 5 mood board categories: venue, table, invitation, cake, decor.
 `
+
+import { getCorsHeaders } from "../_shared/cors.ts"
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' } })
+    return new Response('ok', { headers: getCorsHeaders(req) })
   }
 
   try {
-    const { event_id, user_message, chat_history } = await req.json()
+    const body = await req.json()
+    console.log('Incoming theme-assistant request:', JSON.stringify(body))
+    const { event_id, user_message, chat_history } = body
 
-    // Map chat history, ensuring proper role naming for GoogleGenAI
-    const contents = [
-      ...chat_history.map((msg: any) => ({ role: msg.role === 'user' ? 'user' : 'model', parts: [{ text: msg.content }] })),
-      { role: 'user', parts: [{ text: user_message }] }
-    ];
+    const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY })
 
-    const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+    const history = (chat_history || []).map((m: { role: string; content: string }) => ({
+      role: m.role === 'assistant' ? 'model' : m.role,
+      parts: [{ text: m.content }]
+    }))
+
+    console.log('Gemini content payload:', JSON.stringify({
+      history_length: history.length,
+      user_message
+    }))
+
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
-      contents,
+      contents: [
+        ...history,
+        { role: 'user', parts: [{ text: user_message }] }
+      ],
       config: {
-        systemInstruction: SYSTEM_PROMPT
+        systemInstruction: SYSTEM_PROMPT,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            message: { type: Type.STRING },
+            theme_update: {
+              type: Type.OBJECT,
+              properties: {
+                colors: { type: Type.ARRAY, items: { type: Type.STRING } },
+                keywords: { type: Type.ARRAY, items: { type: Type.STRING } }
+              }
+            },
+            mood_board_prompts: {
+              type: Type.OBJECT,
+              properties: {
+                venue: { type: Type.STRING },
+                table: { type: Type.STRING },
+                invitation: { type: Type.STRING },
+                cake: { type: Type.STRING },
+                decor: { type: Type.STRING }
+              }
+            }
+          }
+        }
       }
-    });
-
-    const geminiText = response.text || "No response generated"
-
-    // Parse the response into structured data if possible, or return as is for now
-    // In a real scenario, we'd use JSON mode or prompt for JSON format.
-
-    return new Response(JSON.stringify({
-      message: geminiText,
-      theme_update: {}, // Placeholder
-      mood_board_prompts: [] // Placeholder
-    }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
     })
-  } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+
+    const data = JSON.parse(response.text || '{}')
+    return new Response(JSON.stringify({ event_id, ...data }), {
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    })
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Unknown error'
+    return new Response(JSON.stringify({ error: msg }), {
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       status: 400,
     })
   }

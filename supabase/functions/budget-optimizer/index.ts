@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { GoogleGenAI } from "npm:@google/genai"
+import { getCorsHeaders } from "../_shared/cors.ts"
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY")
 
@@ -11,7 +12,7 @@ Act as a luxury financial consultant. Review budget data. Identify areas for cos
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' } })
+    return new Response('ok', { headers: getCorsHeaders(req) })
   }
 
   try {
@@ -22,21 +23,37 @@ serve(async (req) => {
       model: 'gemini-3-flash-preview',
       contents: `Here is the current budget data: ${JSON.stringify(budget_items)}. Provide a financial health score and actionable AI intel tips.`,
       config: {
-        systemInstruction: SYSTEM_PROMPT
+        systemInstruction: SYSTEM_PROMPT,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            financial_health_score: { type: 'NUMBER' },
+            ai_intel: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  category: { type: 'STRING' },
+                  tip: { type: 'STRING' },
+                  impact: { type: 'STRING', enum: ['high', 'medium', 'low'] }
+                },
+                required: ['category', 'tip', 'impact']
+              }
+            }
+          },
+          required: ['financial_health_score', 'ai_intel']
+        }
       }
     });
 
-    const geminiText = response.text || "No response generated"
-
-    return new Response(JSON.stringify({
-      financial_health_score: 85, // Placeholder score
-      ai_intel: geminiText
-    }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+    return new Response(response.text, {
+      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },
     })
-  } catch (error: any) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'Unknown error'
+    return new Response(JSON.stringify({ error: msg }), {
+      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },
       status: 400,
     })
   }
