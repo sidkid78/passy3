@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+@theme {
+  --color-background: #120c1c;
+
+  --color-primary: #d0b8e3;
+  --color-primary-dark: #9d7bb0;
+
+  --color-accent-rose: #f4a7bb;
+  --color-accent-lavender: #b794f4;
+
+  --color-success: #4ade80;
+  --color-alert: #fb7185;
+  --color-pending: #fbbf24;
+
+  --color-role-owner: rgba(208, 184, 227, 0.2);
+  --color-role-planner: rgba(99, 102, 241, 0.2);
+  --color-role-viewer: rgba(16, 185, 129, 0.2);
+
+  --background-image-glass-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  --background-image-orb-lavender: radial-gradient(circle, rgba(183, 148, 244, 0.4) 0%, transparent 70%);
+  --background-image-orb-rose: radial-gradient(circle, rgba(244, 167, 187, 0.3) 0%, transparent 70%);
+
+  --shadow-ai-glow: 0 0 15px rgba(208, 184, 227, 0.15);
+  --shadow-neon-green: 0 0 10px rgba(74, 222, 128, 0.3);
+  --shadow-neon-red: 0 0 10px rgba(251, 113, 133, 0.3);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-slow: pulse 8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(10px); }
+  }
+
+  --blur-2xl: 40px;
+}
+
+:root {
+  --background: 18, 12, 28; /* #120c1c */
+}
+
+body {
+  background-color: rgb(var(--background));
+  color: #ffffff;
+  overflow-x: hidden;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Atmospheric Orbs */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.orb-lavender {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(183, 148, 244, 0.15) 0%, transparent 70%);
+  top: -100px;
+  left: -100px;
+}
+
+.orb-rose {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(244, 167, 187, 0.1) 0%, transparent 70%);
+  bottom: 10%;
+  right: -50px;
+}
+
+/* Stationery Typography for AI Gratitude Assistant */
+.font-stationery {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+}
+
+/* Custom Scrollbar for Glassmorphism */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(208, 184, 227, 0.2);
+  border-radius: 10px;
+}
